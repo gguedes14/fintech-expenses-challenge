@@ -33,6 +33,7 @@ const config: Config = {
     '/src/app.module.ts',
     '\\.dto\\.ts$',
     '\\.module\\.ts$',
+    '\\.controller\\.ts$',
   ],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
