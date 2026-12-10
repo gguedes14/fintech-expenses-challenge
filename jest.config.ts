@@ -31,6 +31,7 @@ const config: Config = {
     '/src/main.ts',
     '/src/database/',
     '/src/app.module.ts',
+    '\\.dto\\.ts$',
     '\\.module\\.ts$',
   ],
   coverageDirectory: './coverage',
