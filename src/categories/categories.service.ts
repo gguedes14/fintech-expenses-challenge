@@ -25,11 +25,11 @@ export class CategoriesService {
     return await this.categoriesRepository.createCategory({ ...data, userId });
   }
 
-  async updateCategory(id: string, data: UpdateCategoryDto) {
-    return await this.categoriesRepository.updateCategory(id, data);
+  async updateCategory(id: string, data: UpdateCategoryDto, userId: string) {
+    return await this.categoriesRepository.updateCategory(id, data, userId);
   }
 
-  async deleteCategory(id: string) {
-    return await this.categoriesRepository.deleteCategory(id);
+  async deleteCategory(id: string, userId: string) {
+    return await this.categoriesRepository.deleteCategory(id, userId);
   }
 }
