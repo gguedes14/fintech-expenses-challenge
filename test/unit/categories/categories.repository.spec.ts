@@ -40,7 +40,7 @@ describe('CategoriesRepository', () => {
     const result = await repository.findAllByUser(userId);
 
     expect(prismaMock.category.findMany).toHaveBeenCalledWith({
-      where: { userId },
+      where: { userId, deletedAt: null },
       omit: { deletedAt: true },
     });
     expect(result).toEqual([category]);
@@ -52,7 +52,7 @@ describe('CategoriesRepository', () => {
     const result = await repository.findById(categoryId);
 
     expect(prismaMock.category.findUnique).toHaveBeenCalledWith({
-      where: { id: categoryId },
+      where: { id: categoryId, deletedAt: null },
       omit: { deletedAt: true },
     });
     expect(result).toEqual(category);
@@ -80,22 +80,23 @@ describe('CategoriesRepository', () => {
     const data = { description: 'Nova descrição' };
     prismaMock.category.update.mockResolvedValue({ ...category, ...data });
 
-    const result = await repository.updateCategory(categoryId, data);
+    const result = await repository.updateCategory(categoryId, data, userId);
 
     expect(prismaMock.category.update).toHaveBeenCalledWith({
-      where: { id: categoryId },
+      where: { id: categoryId, userId },
       data,
     });
     expect(result.description).toBe(data.description);
   });
 
   test('Should delete a category by id', async () => {
-    prismaMock.category.delete.mockResolvedValue(category);
+    prismaMock.category.update.mockResolvedValue(category);
 
-    const result = await repository.deleteCategory(categoryId);
+    const result = await repository.deleteCategory(categoryId, userId);
 
-    expect(prismaMock.category.delete).toHaveBeenCalledWith({
-      where: { id: categoryId },
+    expect(prismaMock.category.update).toHaveBeenCalledWith({
+      where: { id: categoryId, userId },
+      data: { deletedAt: new Date() },
     });
     expect(result).toEqual(category);
   });

@@ -83,18 +83,18 @@ describe('CategoriesService', () => {
     const dto: UpdateCategoryDto = { description: 'Nova descrição' };
     repositoryMock.updateCategory.mockResolvedValue({ ...category, ...dto });
 
-    const result = await service.updateCategory(categoryId, dto);
+    const result = await service.updateCategory(categoryId, dto , userId);
 
-    expect(repositoryMock.updateCategory).toHaveBeenCalledWith(categoryId, dto);
+    expect(repositoryMock.updateCategory).toHaveBeenCalledWith(categoryId, dto, userId);
     expect(result.description).toBe(dto.description);
   });
 
   test('Should delete a category by id', async () => {
     repositoryMock.deleteCategory.mockResolvedValue(category);
 
-    const result = await service.deleteCategory(categoryId);
+    const result = await service.deleteCategory(categoryId, userId);
 
-    expect(repositoryMock.deleteCategory).toHaveBeenCalledWith(categoryId);
+    expect(repositoryMock.deleteCategory).toHaveBeenCalledWith(categoryId, userId);
     expect(result).toEqual(category);
   });
 

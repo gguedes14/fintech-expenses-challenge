@@ -7,14 +7,14 @@ export class CategoriesRepository {
 
   async findAllByUser(id: string) {
     return await this.prisma.category.findMany({
-      where: { userId: id },
+      where: { userId: id, deletedAt: null },
       omit: { deletedAt: true },
     });
   }
 
   async findById(id: string) {
     return await this.prisma.category.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       omit: { deletedAt: true },
     });
   }
@@ -25,16 +25,17 @@ export class CategoriesRepository {
     });
   }
 
-  async updateCategory(id: string, data: { name?: string; description?: string }) {
+  async updateCategory(id: string, data: { name?: string; description?: string }, userId: string) {
     return await this.prisma.category.update({
-      where: { id },
+      where: { id, userId },
       data,
     });
   }
 
-  async deleteCategory(id: string) {
-    return await this.prisma.category.delete({
-      where: { id },
+  async deleteCategory(id: string, userId: string) {
+    return await this.prisma.category.update({
+      where: { id, userId },
+      data: { deletedAt: new Date() },
     });
   }
 }
