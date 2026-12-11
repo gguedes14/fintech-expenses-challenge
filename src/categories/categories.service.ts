@@ -1,0 +1,35 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CategoriesRepository } from './categories.repository';
+import { CreateCategoryDto } from './dto/create-category.dto';
+import { UpdateCategoryDto } from './dto/update-category.dto';
+
+@Injectable()
+export class CategoriesService {
+  constructor(private readonly categoriesRepository: CategoriesRepository) {}
+
+  async getAllCategoriesByUser(userId: string) {
+    return await this.categoriesRepository.findAllByUser(userId);
+  }
+
+  async getCategoryById(id: string) {
+    const category = await this.categoriesRepository.findById(id);
+
+    if (!category) {
+      throw new NotFoundException(`Category with id ${id} not found`);
+    }
+
+    return category;
+  }
+
+  async createCategory(data: CreateCategoryDto, userId: string) {
+    return await this.categoriesRepository.createCategory({ ...data, userId });
+  }
+
+  async updateCategory(id: string, data: UpdateCategoryDto) {
+    return await this.categoriesRepository.updateCategory(id, data);
+  }
+
+  async deleteCategory(id: string) {
+    return await this.categoriesRepository.deleteCategory(id);
+  }
+}
