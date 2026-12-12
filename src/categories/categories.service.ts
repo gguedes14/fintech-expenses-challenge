@@ -11,8 +11,8 @@ export class CategoriesService {
     return await this.categoriesRepository.findAllByUser(userId);
   }
 
-  async getCategoryById(id: string) {
-    const category = await this.categoriesRepository.findById(id);
+  async getCategoryById(id: string, userId: string) {
+    const category = await this.categoriesRepository.findById(id, userId);
 
     if (!category) {
       throw new NotFoundException(`Category with id ${id} not found`);

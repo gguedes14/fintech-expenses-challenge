@@ -12,9 +12,9 @@ export class CategoriesRepository {
     });
   }
 
-  async findById(id: string) {
-    return await this.prisma.category.findUnique({
-      where: { id, deletedAt: null },
+  async findById(id: string, userId: string) {
+    return this.prisma.category.findFirst({
+      where: { id, userId, deletedAt: null },
       omit: { deletedAt: true },
     });
   }

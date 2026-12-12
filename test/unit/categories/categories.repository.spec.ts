@@ -7,10 +7,9 @@ describe('CategoriesRepository', () => {
   const prismaMock = {
     category: {
       findMany: jest.fn(),
-      findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
-      delete: jest.fn(),
     },
   };
 
@@ -46,28 +45,32 @@ describe('CategoriesRepository', () => {
     expect(result).toEqual([category]);
   });
 
-  test('Should find a category by id omitting deletedAt', async () => {
-    prismaMock.category.findUnique.mockResolvedValue(category);
+  test('Should find a category by id scoped to the user', async () => {
+    prismaMock.category.findFirst.mockResolvedValue(category);
 
-    const result = await repository.findById(categoryId);
+    const result = await repository.findById(categoryId, userId);
 
-    expect(prismaMock.category.findUnique).toHaveBeenCalledWith({
-      where: { id: categoryId, deletedAt: null },
+    expect(prismaMock.category.findFirst).toHaveBeenCalledWith({
+      where: { id: categoryId, userId, deletedAt: null },
       omit: { deletedAt: true },
     });
     expect(result).toEqual(category);
   });
 
   test('Should return null when the category does not exist', async () => {
-    prismaMock.category.findUnique.mockResolvedValue(null);
+    prismaMock.category.findFirst.mockResolvedValue(null);
 
-    const result = await repository.findById(categoryId);
+    const result = await repository.findById(categoryId, userId);
 
     expect(result).toBeNull();
   });
 
   test('Should create a category with the given data', async () => {
-    const data = { name: category.name, description: category.description, userId };
+    const data = {
+      name: category.name,
+      description: category.description,
+      userId,
+    };
     prismaMock.category.create.mockResolvedValue(category);
 
     const result = await repository.createCategory(data);
@@ -89,14 +92,14 @@ describe('CategoriesRepository', () => {
     expect(result.description).toBe(data.description);
   });
 
-  test('Should delete a category by id', async () => {
+  test('Should soft delete a category by id scoped to the user', async () => {
     prismaMock.category.update.mockResolvedValue(category);
 
     const result = await repository.deleteCategory(categoryId, userId);
 
     expect(prismaMock.category.update).toHaveBeenCalledWith({
       where: { id: categoryId, userId },
-      data: { deletedAt: new Date() },
+      data: { deletedAt: expect.any(Date) },
     });
     expect(result).toEqual(category);
   });
