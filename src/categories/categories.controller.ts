@@ -27,8 +27,11 @@ export class CategoriesController {
   }
 
   @Get(':categoryId')
-  async getCategoryById(@Param('categoryId') categoryId: string) {
-    return this.categoriesService.getCategoryById(categoryId);
+  async getCategoryById(
+    @CurrentUser() user: JwtPayload,
+    @Param('categoryId') categoryId: string,
+  ) {
+    return this.categoriesService.getCategoryById(categoryId, user.sub);
   }
 
   @Post('create')
