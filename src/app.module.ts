@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { UsersModule } from './users/users.module';
@@ -7,6 +8,14 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, UsersModule, CategoriesModule, TransactionsModule, DashboardModule],
+  imports: [
+    AuthModule,
+    DatabaseModule,
+    UsersModule,
+    CategoriesModule,
+    TransactionsModule,
+    DashboardModule,
+    ConfigModule.forRoot({ isGlobal: true }),
+  ],
 })
 export class AppModule {}
