@@ -19,6 +19,16 @@ export class CategoriesRepository {
     });
   }
 
+  async findByActiveName(userId: string, name: string) {
+    return this.prisma.category.findFirst({
+      where: {
+        userId,
+        deletedAt: null,
+        name: { equals: name, mode: 'insensitive'}
+      },
+    });
+  }
+
   async createCategory(data: { name: string; description?: string; userId: string }) {
     return await this.prisma.category.create({
       data,
