@@ -39,6 +39,7 @@ export class TransactionsRepository {
           gte: filters.startDate,
           lte: filters.endDate,
         },
+        deletedAt: null,
       },
       skip: (page - 1) * limit,
       take: limit,
@@ -58,6 +59,7 @@ export class TransactionsRepository {
           gte: filters.startDate,
           lte: filters.endDate,
         },
+        deletedAt: null,
       },
     });
   }
@@ -67,6 +69,7 @@ export class TransactionsRepository {
       where: {
         id,
         userId,
+        deletedAt: null,
       },
     });
   }
@@ -80,8 +83,20 @@ export class TransactionsRepository {
       where: {
         id,
         userId,
+        deletedAt: null,
       },
-      data,
+      data: { ...data, date: data.date ? new Date(data.date) : undefined },
+    });
+  }
+
+  async deleteTransaction(id: string, userId: string) {
+    return this.prisma.transaction.updateMany({
+      where: {
+        id,
+        userId,
+        deletedAt: null,
+      },
+      data: { deletedAt: new Date() },
     });
   }
 }
