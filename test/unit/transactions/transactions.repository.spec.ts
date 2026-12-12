@@ -23,13 +23,12 @@ describe('TransactionsRepository', () => {
   const transaction = {
     id: transactionId,
     description: 'Almoço',
-    amount: '45.90',
+    amount: '45.9',
     type: 'EXPENSE',
     date: new Date('2026-12-10'),
-    userId,
-    categoryId,
     createdAt: new Date('2026-12-10T00:00:00.000Z'),
     updatedAt: new Date('2026-12-10T00:00:00.000Z'),
+    category: { id: categoryId, name: 'Alimentação' },
   };
 
   beforeEach(() => {
@@ -40,8 +39,8 @@ describe('TransactionsRepository', () => {
     );
   });
 
-  test('Should create a transaction attaching the user id to the dto data', async () => {
-    const dto: CreateTransactionDto = {
+  test('Should create a transaction converting the date and attaching the user id', async () => {
+    const dto = {
       description: 'Almoço',
       amount: 45.9,
       type: 'EXPENSE',
@@ -53,7 +52,7 @@ describe('TransactionsRepository', () => {
     const result = await repository.createTransaction(dto, userId);
 
     expect(prismaMock.transaction.create).toHaveBeenCalledWith({
-      data: { ...dto, userId },
+      data: { ...dto, date: new Date('2026-12-10'), userId },
     });
     expect(result).toEqual(transaction);
   });
@@ -79,9 +78,21 @@ describe('TransactionsRepository', () => {
       },
       skip: 0,
       take: 10,
-      orderBy: { date: 'desc' },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      select: expect.any(Object),
     });
     expect(result).toEqual([transaction]);
+  });
+
+  test('Should include the category id and name in the listing', async () => {
+    prismaMock.transaction.findMany.mockResolvedValue([]);
+
+    await repository.findAllByUserId(userId, {}, 1, 10);
+
+    const { select } = prismaMock.transaction.findMany.mock.calls[0][0];
+    expect(select.category).toEqual({ select: { id: true, name: true } });
+    expect(select.userId).toBeUndefined();
+    expect(select.deletedAt).toBeUndefined();
   });
 
   test('Should calculate skip from page and limit', async () => {
@@ -133,6 +144,7 @@ describe('TransactionsRepository', () => {
 
     expect(prismaMock.transaction.findFirst).toHaveBeenCalledWith({
       where: { id: transactionId, userId, deletedAt: null },
+      select: expect.any(Object),
     });
     expect(result).toEqual(transaction);
   });
@@ -183,7 +195,7 @@ describe('TransactionsRepository', () => {
     ).rejects.toThrow('db error');
   });
 
-  test('Should delete a transaction scoped to the user', async () => {
+  test('Should soft delete a transaction scoped to the user', async () => {
     prismaMock.transaction.updateMany.mockResolvedValue({ count: 1 });
 
     const result = await repository.deleteTransaction(transactionId, userId);

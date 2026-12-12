@@ -11,16 +11,24 @@ interface TransactionFilters {
   endDate?: Date;
 }
 
+const transactionSelect = {
+  id: true,
+  description: true,
+  amount: true,
+  type: true,
+  date: true,
+  createdAt: true,
+  updatedAt: true,
+  category: { select: { id: true, name: true } },
+} satisfies Prisma.TransactionSelect;
+
 @Injectable()
 export class TransactionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async createTransaction(data: CreateTransactionDto, userId: string) {
     return this.prisma.transaction.create({
-      data: {
-        ...data,
-        userId,
-      },
+      data: { ...data, date: new Date(data.date), userId },
     });
   }
 
@@ -43,9 +51,8 @@ export class TransactionsRepository {
       },
       skip: (page - 1) * limit,
       take: limit,
-      orderBy: {
-        date: 'desc',
-      },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      select: transactionSelect,
     });
   }
 
@@ -71,6 +78,7 @@ export class TransactionsRepository {
         userId,
         deletedAt: null,
       },
+      select: transactionSelect
     });
   }
 

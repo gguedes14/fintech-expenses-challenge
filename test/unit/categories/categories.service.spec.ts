@@ -47,20 +47,20 @@ describe('CategoriesService', () => {
   test('Should return a category by id', async () => {
     repositoryMock.findById.mockResolvedValue(category);
 
-    const result = await service.getCategoryById(categoryId);
+    const result = await service.getCategoryById(categoryId, userId);
 
-    expect(repositoryMock.findById).toHaveBeenCalledWith(categoryId);
+    expect(repositoryMock.findById).toHaveBeenCalledWith(categoryId, userId);
     expect(result).toEqual(category);
   });
 
   test('Should throw NotFoundException when the category does not exist', async () => {
     repositoryMock.findById.mockResolvedValue(null);
 
-    await expect(service.getCategoryById(categoryId)).rejects.toThrow(
+    await expect(service.getCategoryById(categoryId, userId)).rejects.toThrow(
       NotFoundException,
     );
 
-    expect(repositoryMock.findById).toHaveBeenCalledWith(categoryId);
+    expect(repositoryMock.findById).toHaveBeenCalledWith(categoryId, userId);
   });
 
   test('Should create a category attaching the user id to the dto data', async () => {
