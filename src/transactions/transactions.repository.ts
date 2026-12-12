@@ -1,0 +1,87 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
+import { PrismaService } from '../database/prisma.service';
+import { CreateTransactionDto } from './dto/create-transaction.dto';
+import { UpdateTransactionDto } from './dto/update-transaction.dto';
+
+interface TransactionFilters {
+  type?: 'INCOME' | 'EXPENSE';
+  categoryId?: string;
+  startDate?: Date;
+  endDate?: Date;
+}
+
+@Injectable()
+export class TransactionsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async createTransaction(data: CreateTransactionDto, userId: string) {
+    return this.prisma.transaction.create({
+      data: {
+        ...data,
+        userId,
+      },
+    });
+  }
+
+  async findAllByUserId(
+    userId: string,
+    filters: TransactionFilters,
+    page: number,
+    limit: number,
+  ) {
+    return this.prisma.transaction.findMany({
+      where: {
+        userId,
+        type: filters.type,
+        categoryId: filters.categoryId,
+        date: {
+          gte: filters.startDate,
+          lte: filters.endDate,
+        },
+      },
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: {
+        date: 'desc',
+      },
+    });
+  }
+
+  async countByUserId(userId: string, filters: TransactionFilters) {
+    return this.prisma.transaction.count({
+      where: {
+        userId,
+        type: filters.type,
+        categoryId: filters.categoryId,
+        date: {
+          gte: filters.startDate,
+          lte: filters.endDate,
+        },
+      },
+    });
+  }
+
+  async findById(id: string, userId: string) {
+    return this.prisma.transaction.findFirst({
+      where: {
+        id,
+        userId,
+      },
+    });
+  }
+
+  async updateTransaction(
+    id: string,
+    userId: string,
+    data: UpdateTransactionDto,
+  ) {
+    return this.prisma.transaction.updateMany({
+      where: {
+        id,
+        userId,
+      },
+      data,
+    });
+  }
+}
