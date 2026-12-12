@@ -4,8 +4,9 @@ import { DatabaseModule } from './database/database.module';
 import { UsersModule } from './users/users.module';
 import { CategoriesModule } from './categories/categories.module';
 import { TransactionsModule } from './transactions/transactions.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, UsersModule, CategoriesModule, TransactionsModule],
+  imports: [AuthModule, DatabaseModule, UsersModule, CategoriesModule, TransactionsModule, DashboardModule],
 })
 export class AppModule {}
