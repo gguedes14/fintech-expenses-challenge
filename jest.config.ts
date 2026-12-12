@@ -35,6 +35,7 @@ const config: Config = {
     '\\.module\\.ts$',
     '\\.controller\\.ts$',
     '\\.decorator\\.ts$',
+    '\\.interface\\.ts$',
   ],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
