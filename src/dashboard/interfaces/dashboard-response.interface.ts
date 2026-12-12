@@ -4,7 +4,7 @@ export interface TopExpenseCategory {
   total: string;
 }
 
-export interface DashboardReponse {
+export interface DashboardResponse {
   balance: string;
   totalIncome: string;
   totalExpense: string;

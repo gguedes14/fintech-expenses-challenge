@@ -6,7 +6,7 @@ import {
   TypeTotal,
 } from './dashboard.repository';
 import { QueryDashboardDto } from './dto/query-dashboard.dto';
-import { DashboardReponse } from './interfaces/dashboard-response.interface';
+import { DashboardResponse } from './interfaces/dashboard-response.interface';
 
 const TOP_CATEGORIES_LIMIT = 3;
 
@@ -20,7 +20,7 @@ export class DashboardService {
   async getDashboard(
     userId: string,
     query: QueryDashboardDto,
-  ): Promise<DashboardReponse> {
+  ): Promise<DashboardResponse> {
     const period: Period = {
       startDate: query.startDate ? new Date(query.startDate) : undefined,
       endDate: query.endDate ? new Date(query.endDate) : undefined,
