@@ -72,6 +72,7 @@ describe('TransactionsRepository', () => {
     expect(prismaMock.transaction.findMany).toHaveBeenCalledWith({
       where: {
         userId,
+        deletedAt: null,
         type: 'EXPENSE',
         categoryId,
         date: { gte: filters.startDate, lte: filters.endDate },
@@ -117,6 +118,7 @@ describe('TransactionsRepository', () => {
     expect(prismaMock.transaction.count).toHaveBeenCalledWith({
       where: {
         userId,
+        deletedAt: null,
         type: 'INCOME',
         date: { gte: filters.startDate },
       },
@@ -130,7 +132,7 @@ describe('TransactionsRepository', () => {
     const result = await repository.findById(transactionId, userId);
 
     expect(prismaMock.transaction.findFirst).toHaveBeenCalledWith({
-      where: { id: transactionId, userId },
+      where: { id: transactionId, userId, deletedAt: null },
     });
     expect(result).toEqual(transaction);
   });
@@ -154,10 +156,23 @@ describe('TransactionsRepository', () => {
     );
 
     expect(prismaMock.transaction.updateMany).toHaveBeenCalledWith({
-      where: { id: transactionId, userId },
+      where: { id: transactionId, userId, deletedAt: null },
       data: dto,
     });
     expect(result).toEqual({ count: 1 });
+  });
+
+  test('Should convert the date string to a Date when updating', async () => {
+    prismaMock.transaction.updateMany.mockResolvedValue({ count: 1 });
+
+    await repository.updateTransaction(transactionId, userId, {
+      date: '2026-12-11',
+    });
+
+    expect(prismaMock.transaction.updateMany).toHaveBeenCalledWith({
+      where: { id: transactionId, userId, deletedAt: null },
+      data: { date: new Date('2026-12-11') },
+    });
   });
 
   test('Should propagate database errors', async () => {
@@ -166,5 +181,25 @@ describe('TransactionsRepository', () => {
     await expect(
       repository.findAllByUserId(userId, {}, 1, 10),
     ).rejects.toThrow('db error');
+  });
+
+  test('Should delete a transaction scoped to the user', async () => {
+    prismaMock.transaction.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await repository.deleteTransaction(transactionId, userId);
+
+    expect(prismaMock.transaction.updateMany).toHaveBeenCalledWith({
+      where: { id: transactionId, userId, deletedAt: null },
+      data: { deletedAt: expect.any(Date) },
+    });
+    expect(result).toEqual({ count: 1 });
+  });
+
+  test('Should not touch already deleted transactions', async () => {
+    prismaMock.transaction.updateMany.mockResolvedValue({ count: 0 });
+
+    const result = await repository.deleteTransaction(transactionId, userId);
+
+    expect(result).toEqual({ count: 0 });
   });
 });
