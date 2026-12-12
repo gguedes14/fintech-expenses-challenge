@@ -1,4 +1,3 @@
-// test/unit/transactions/transactions.service.spec.ts
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CategoriesService } from '../../../src/categories/categories.service';
 import { CreateTransactionDto } from '../../../src/transactions/dto/create-transaction.dto';

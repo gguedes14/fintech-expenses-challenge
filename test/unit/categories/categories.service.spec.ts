@@ -1,4 +1,3 @@
-// test/unit/categories/categories.service.spec.ts
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CategoriesRepository } from '../../../src/categories/categories.repository';
 import { CategoriesService } from '../../../src/categories/categories.service';

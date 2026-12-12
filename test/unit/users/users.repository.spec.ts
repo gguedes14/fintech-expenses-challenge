@@ -1,7 +1,7 @@
 import { UsersRepository } from '../../../src/users/users.repository';
 import { PrismaService } from '../../../src/database/prisma.service';
 
-const userId = 1;
+const userId = '1';
 const mockUser = { id: userId, email: 'email@email.com', name: 'User', password: 'hashedpassword' };
 
 describe('UsersRepository', () => {
