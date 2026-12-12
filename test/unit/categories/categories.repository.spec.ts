@@ -33,7 +33,7 @@ describe('CategoriesRepository', () => {
     );
   });
 
-  test('Should list categories by user id omitting deletedAt', async () => {
+  test('Should list active categories by user omitting deletedAt', async () => {
     prismaMock.category.findMany.mockResolvedValue([category]);
 
     const result = await repository.findAllByUser(userId);
@@ -65,6 +65,21 @@ describe('CategoriesRepository', () => {
     expect(result).toBeNull();
   });
 
+  test('Should find an active category by name ignoring case', async () => {
+    prismaMock.category.findFirst.mockResolvedValue(category);
+
+    const result = await repository.findByActiveName(userId, 'alimentação');
+
+    expect(prismaMock.category.findFirst).toHaveBeenCalledWith({
+      where: {
+        userId,
+        deletedAt: null,
+        name: { equals: 'alimentação', mode: 'insensitive' },
+      },
+    });
+    expect(result).toEqual(category);
+  });
+
   test('Should create a category with the given data', async () => {
     const data = {
       name: category.name,
@@ -79,7 +94,7 @@ describe('CategoriesRepository', () => {
     expect(result).toEqual(category);
   });
 
-  test('Should update a category by id with the given fields', async () => {
+  test('Should update a category scoped to the user', async () => {
     const data = { description: 'Nova descrição' };
     prismaMock.category.update.mockResolvedValue({ ...category, ...data });
 
@@ -92,16 +107,15 @@ describe('CategoriesRepository', () => {
     expect(result.description).toBe(data.description);
   });
 
-  test('Should soft delete a category by id scoped to the user', async () => {
+  test('Should soft delete a category scoped to the user', async () => {
     prismaMock.category.update.mockResolvedValue(category);
 
-    const result = await repository.deleteCategory(categoryId, userId);
+    await repository.deleteCategory(categoryId, userId);
 
     expect(prismaMock.category.update).toHaveBeenCalledWith({
       where: { id: categoryId, userId },
       data: { deletedAt: expect.any(Date) },
     });
-    expect(result).toEqual(category);
   });
 
   test('Should propagate database errors', async () => {

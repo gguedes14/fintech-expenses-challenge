@@ -1,4 +1,5 @@
-import { NotFoundException } from '@nestjs/common';
+// test/unit/categories/categories.service.spec.ts
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CategoriesRepository } from '../../../src/categories/categories.repository';
 import { CategoriesService } from '../../../src/categories/categories.service';
 import { CreateCategoryDto } from '../../../src/categories/dto/create-category.dto';
@@ -10,6 +11,7 @@ describe('CategoriesService', () => {
   const repositoryMock = {
     findAllByUser: jest.fn(),
     findById: jest.fn(),
+    findByActiveName: jest.fn(),
     createCategory: jest.fn(),
     updateCategory: jest.fn(),
     deleteCategory: jest.fn(),
@@ -22,7 +24,6 @@ describe('CategoriesService', () => {
     id: categoryId,
     name: 'Alimentação',
     description: 'Gastos com comida',
-    userId,
     createdAt: new Date('2026-12-01T00:00:00.000Z'),
     updatedAt: new Date('2026-12-01T00:00:00.000Z'),
   };
@@ -44,7 +45,7 @@ describe('CategoriesService', () => {
     expect(result).toEqual([category]);
   });
 
-  test('Should return a category by id', async () => {
+  test('Should return a category by id scoped to the user', async () => {
     repositoryMock.findById.mockResolvedValue(category);
 
     const result = await service.getCategoryById(categoryId, userId);
@@ -53,25 +54,28 @@ describe('CategoriesService', () => {
     expect(result).toEqual(category);
   });
 
-  test('Should throw NotFoundException when the category does not exist', async () => {
+  test('Should throw NotFoundException when the category does not exist or belongs to another user', async () => {
     repositoryMock.findById.mockResolvedValue(null);
 
     await expect(service.getCategoryById(categoryId, userId)).rejects.toThrow(
       NotFoundException,
     );
-
-    expect(repositoryMock.findById).toHaveBeenCalledWith(categoryId, userId);
   });
 
-  test('Should create a category attaching the user id to the dto data', async () => {
+  test('Should create a category when the name is free', async () => {
     const dto: CreateCategoryDto = {
       name: category.name,
       description: category.description,
     };
+    repositoryMock.findByActiveName.mockResolvedValue(null);
     repositoryMock.createCategory.mockResolvedValue(category);
 
     const result = await service.createCategory(dto, userId);
 
+    expect(repositoryMock.findByActiveName).toHaveBeenCalledWith(
+      userId,
+      dto.name,
+    );
     expect(repositoryMock.createCategory).toHaveBeenCalledWith({
       ...dto,
       userId,
@@ -79,26 +83,82 @@ describe('CategoriesService', () => {
     expect(result).toEqual(category);
   });
 
-  test('Should update a category with the given data', async () => {
-    const dto: UpdateCategoryDto = { description: 'Nova descrição' };
-    repositoryMock.updateCategory.mockResolvedValue({ ...category, ...dto });
+  test('Should throw ConflictException when the user already has an active category with the same name', async () => {
+    repositoryMock.findByActiveName.mockResolvedValue(category);
 
-    const result = await service.updateCategory(categoryId, dto , userId);
+    await expect(
+      service.createCategory({ name: category.name }, userId),
+    ).rejects.toThrow(ConflictException);
 
-    expect(repositoryMock.updateCategory).toHaveBeenCalledWith(categoryId, dto, userId);
-    expect(result.description).toBe(dto.description);
+    expect(repositoryMock.createCategory).not.toHaveBeenCalled();
   });
 
-  test('Should delete a category by id', async () => {
+  test('Should throw NotFoundException when updating a category that is not found', async () => {
+    repositoryMock.findById.mockResolvedValue(null);
+
+    await expect(
+      service.updateCategory(categoryId, { description: 'x' }, userId),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(repositoryMock.updateCategory).not.toHaveBeenCalled();
+  });
+
+  test('Should throw ConflictException when renaming to a name used by another category', async () => {
+    const dto: UpdateCategoryDto = { name: 'Transporte' };
+    repositoryMock.findById.mockResolvedValue(category);
+    repositoryMock.findByActiveName.mockResolvedValue({
+      ...category,
+      id: 'other-category-id',
+      name: 'Transporte',
+    });
+
+    await expect(
+      service.updateCategory(categoryId, dto, userId),
+    ).rejects.toThrow(ConflictException);
+
+    expect(repositoryMock.updateCategory).not.toHaveBeenCalled();
+  });
+
+  test('Should allow updating a category keeping its own name', async () => {
+    const dto: UpdateCategoryDto = { name: category.name, description: 'Novo' };
+    repositoryMock.findById.mockResolvedValue(category);
+    repositoryMock.findByActiveName.mockResolvedValue(category);
+    repositoryMock.updateCategory.mockResolvedValue({ ...category, ...dto });
+
+    const result = await service.updateCategory(categoryId, dto, userId);
+
+    expect(repositoryMock.updateCategory).toHaveBeenCalledWith(
+      categoryId,
+      dto,
+      userId,
+    );
+    expect(result.description).toBe('Novo');
+  });
+
+  test('Should not check the name when the update has no name', async () => {
+    const dto: UpdateCategoryDto = { description: 'Nova descrição' };
+    repositoryMock.findById.mockResolvedValue(category);
+    repositoryMock.updateCategory.mockResolvedValue({ ...category, ...dto });
+
+    await service.updateCategory(categoryId, dto, userId);
+
+    expect(repositoryMock.findByActiveName).not.toHaveBeenCalled();
+  });
+
+  test('Should delete a category scoped to the user', async () => {
+    repositoryMock.findById.mockResolvedValue(category);
     repositoryMock.deleteCategory.mockResolvedValue(category);
 
-    const result = await service.deleteCategory(categoryId, userId);
+    await service.deleteCategory(categoryId, userId);
 
-    expect(repositoryMock.deleteCategory).toHaveBeenCalledWith(categoryId, userId);
-    expect(result).toEqual(category);
+    expect(repositoryMock.deleteCategory).toHaveBeenCalledWith(
+      categoryId,
+      userId,
+    );
   });
 
   test('Should propagate repository errors', async () => {
+    repositoryMock.findByActiveName.mockResolvedValue(null);
     repositoryMock.createCategory.mockRejectedValue(new Error('db error'));
 
     await expect(
