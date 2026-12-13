@@ -3,6 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { getErrorMessage } from '../api/errors/errors';
 import { useAuth } from '../contexts/auth/authContexts';
 
+import '../styles/login.css';
+
 export function Login() {
   const { isAuthenticated, login } = useAuth();
   const [email, setEmail] = useState('');
@@ -29,31 +31,29 @@ export function Login() {
   }
 
   return (
-    <main>
+    <main className="container">
       <form onSubmit={handleSubmit}>
-        <h1>Entrar</h1>
+        <h1>Login</h1>
 
-        {error && <p role="alert">{error}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
 
-        <label>
-          E-mail
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </label>
+        <input
+          type="email"
+          placeholder="E-mail"
+          aria-label="E-mail"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
 
-        <label>
-          Senha
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </label>
+        <input
+          type="password"
+          placeholder="Senha"
+          aria-label="Senha"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
 
         <button type="submit" disabled={loading}>
           {loading ? 'Entrando...' : 'Entrar'}

@@ -1,0 +1,80 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+
+  & h1 {
+    text-align: center;
+    color: var(--primary-dark);
+    font-size: 32px;
+  }
+
+  & a {
+    color: var(--primary-dark);
+    font-size: 14px;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  & a:hover {
+    opacity: 0.8;
+  }
+
+  & form {
+    width: 400px;
+    max-width: 90%;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 40px 30px;
+    border-radius: 10px;
+    background-color: var(--surface);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  & button {
+    border-radius: 30px;
+    background-color: var(--primary);
+    height: 40px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  & button:hover:not(:disabled) {
+    opacity: 0.8;
+    background-color: var(--primary);
+  }
+
+  & input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    height: 40px;
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    padding: 0 16px;
+    outline: none;
+  }
+
+  & input::placeholder {
+    color: #6b7a99;
+  }
+
+  & input:focus {
+    border-color: var(--primary);
+  }
+
+  & .form-error {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    background: #fee2e2;
+    color: var(--danger);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+}
