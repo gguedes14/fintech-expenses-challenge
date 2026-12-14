@@ -186,6 +186,6 @@ Outras decisões do front: Axios com um interceptor que injeta o token; componen
 - **Token no `localStorage`:** simples para o MVP, mas exposto a XSS. O ideal seria cookie `httpOnly` com refresh token.
 - **Sem refresh token:** com o token expirado, o usuário precisa entrar de novo.
 - **Unicidade do nome de categoria** é checada no service. Sem um índice parcial no banco, duas requisições simultâneas poderiam duplicar um nome.
-- **Sem testes no front** e sem testes e2e no back.
+- **Sem testes no front** e sem testes e2e no back-end.
 
 ## Deploy
