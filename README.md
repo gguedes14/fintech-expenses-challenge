@@ -60,8 +60,6 @@ PORT=2500
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432"
 JWT_SECRET="troque-por-um-segredo-forte"
 JWT_EXPIRES_IN=86400
-VIEW_URL=http://localhost
-VIEW_PORT=5173
 ```
 
 `VIEW_URL` e `VIEW_PORT` definem a origem liberada no CORS (o endereço do front). Em produção, use a URL do front sem barra no final e deixe `VIEW_PORT` vazia.
