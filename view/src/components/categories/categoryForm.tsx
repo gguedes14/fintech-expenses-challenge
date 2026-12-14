@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import type { Category, CategoryPayload } from '../types/categories/categories';
+import type {
+  Category,
+  CategoryPayload,
+} from '../../types/categories/categories';
 
 interface CategoryFormProps {
   category?: Category;
