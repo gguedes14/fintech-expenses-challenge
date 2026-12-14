@@ -117,21 +117,21 @@ Testes unitários (Jest) de repositories e services de categorias, transações 
 
 Todas as rotas, exceto as de `/auth`, exigem `Authorization: Bearer <token>`.
 
-| Método | Rota                | Descrição                                 |
-| ------ | ------------------- | ----------------------------------------- |
-| POST   | `/auth/register`    | Cadastro (nome, e-mail, senha)            |
-| POST   | `/auth/login`       | Login, retorna `{ accessToken }`          |
-| GET    | `/categories`       | Lista as categorias do usuário            |
-| GET    | `/categories/:id`   | Busca uma categoria                       |
-| POST   | `/categories`       | Cria categoria                            |
-| PATCH  | `/categories/:id`   | Edita categoria                           |
-| DELETE | `/categories/:id`   | Exclui categoria                          |
-| GET    | `/transactions`     | Lista paginada com filtros                |
-| GET    | `/transactions/:id` | Busca uma transação                       |
-| POST   | `/transactions`     | Cria transação                            |
-| PATCH  | `/transactions/:id` | Edita transação                           |
-| DELETE | `/transactions/:id` | Exclui transação (204)                    |
-| GET    | `/dashboard`        | Saldo, totais e top 3 categorias de saída |
+| Método | Rota                       | Descrição                                 |
+| ------ | -------------------------- | ----------------------------------------- |
+| POST   | `/users/create`            | Cadastro (nome, e-mail, senha)            |
+| POST   | `/auth/login`              | Login, retorna `{ accessToken }`          |
+| GET    | `/categories`              | Lista as categorias do usuário            |
+| GET    | `/categories/:id`          | Busca uma categoria                       |
+| POST   | `/categories/create`       | Cria categoria                            |
+| PATCH  | `/categories/update/:id`   | Edita categoria                           |
+| DELETE | `/categories/delete/:id`   | Exclui categoria                          |
+| GET    | `/transactions/create`     | Lista paginada com filtros                |
+| GET    | `/transactions/:id`        | Busca uma transação                       |
+| POST   | `/transactions/create`     | Cria transação                            |
+| PATCH  | `/transactions/update/:id` | Edita transação                           |
+| DELETE | `/transactions/delete/:id` | Exclui transação (204)                    |
+| GET    | `/dashboard`               | Saldo, totais e top 3 categorias de saída |
 
 **Filtros de `/transactions`:** `page`, `limit` (máx. 100), `type` (`INCOME` ou `EXPENSE`), `categoryId`, `startDate`, `endDate` (formato `YYYY-MM-DD`).
 
