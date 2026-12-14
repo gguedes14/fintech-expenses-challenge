@@ -1,8 +1,8 @@
-import { useCategories } from '../hooks/useCategories';
+import { useCategories } from '../../hooks/useCategories';
 import type {
   TransactionFilters,
   TransactionType,
-} from '../types/transactions/transactions';
+} from '../../types/transactions/transactions';
 
 export type FilterValues = Omit<TransactionFilters, 'page' | 'limit'>;
 
