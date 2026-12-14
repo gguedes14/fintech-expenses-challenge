@@ -25,7 +25,7 @@ export async function listTransactions(
 export async function createTransaction(
   payload: TransactionPayload,
 ): Promise<Transaction> {
-  const { data } = await api.post<Transaction>('/transactions', payload);
+  const { data } = await api.post<Transaction>('/transactions/create', payload);
   return data;
 }
 
@@ -33,10 +33,13 @@ export async function updateTransaction(
   id: string,
   payload: Partial<TransactionPayload>,
 ): Promise<Transaction> {
-  const { data } = await api.patch<Transaction>(`/transactions/${id}`, payload);
+  const { data } = await api.patch<Transaction>(
+    `/transactions/update/${id}`,
+    payload,
+  );
   return data;
 }
 
 export async function deleteTransaction(id: string): Promise<void> {
-  await api.delete(`/transactions/${id}`);
+  await api.delete(`/transactions/delete/${id}`);
 }
