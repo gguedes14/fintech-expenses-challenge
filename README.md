@@ -1,132 +1,193 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Fintech Expenses: Gestão Financeira Corporativa
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Plataforma interna para registrar e acompanhar movimentações financeiras (entradas e saídas) por categoria. API em **NestJS** e interface em **React**, com TypeScript.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+|                |                                                           |
+| -------------- | --------------------------------------------------------- |
+| Repositório    | `https://github.com/gguedes14/fintech-expenses-challenge` |
+| Front (deploy) | `<URL DO FRONT>`                                          |
+| API (deploy)   | `<URL DA API>`                                            |
 
-## Description
+**Usuário de teste (seed):**
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| E-mail             | Senha       |
+| ------------------ | ----------- |
+| `demo@fintech.com` | `Senha@123` |
 
-## Project setup
+## Stack
 
-```bash
-$ npm install
+- **Backend:** NestJS, TypeScript (strict), Prisma, PostgreSQL, JWT (`@nestjs/jwt`), class-validator / class-transformer, Jest
+- **Frontend:** React 18+, TypeScript, Vite, React Router, Axios, TanStack React Query, react-hot-toast
+
+## Estrutura do repositório
+
+```
+.
+├── src/            # API NestJS (módulos: auth, users, categories, transactions, dashboard)
+├── prisma/         # schema, migrations e seed
+├── test/           # testes unitários
+└── view/           # aplicação React
 ```
 
-## Compile and run the project
+## Pré-requisitos
+
+- Node.js 20+
+- PostgreSQL 14+ (local, hospedado ou via Docker)
+- npm
+
+## Como rodar localmente
+
+### 1. Banco de dados
+
+Com docker-compose:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+cd infra/
+docker compose up
 ```
 
-## Run tests
+### 2. Backend
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+cp .env.example .env
 ```
 
-## Deployment
+Variáveis do `.env`:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```dotenv
+PORT=2500
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432"
+JWT_SECRET="troque-por-um-segredo-forte"
+JWT_EXPIRES_IN=86400
+VIEW_URL=http://localhost
+VIEW_PORT=5173
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+`VIEW_URL` e `VIEW_PORT` definem a origem liberada no CORS (o endereço do front). Em produção, use a URL do front sem barra no final e deixe `VIEW_PORT` vazia.
+
+Migrations, client e seed:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma migrate deploy
+npx prisma generate
+npx prisma db seed
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Em desenvolvimento, `npx prisma migrate dev` também cria novas migrations. O seed é idempotente: pode rodar mais de uma vez sem duplicar dados.
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Iniciar o servidor:
 
 ```bash
-$ npx @nestjs/observe link
+npm run start:dev
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+API sobe em `http://localhost:2500`.
 
-Or do it by hand:
+### 3. Frontend
 
 ```bash
-$ npm install @nestjs/observe
+cd view
+npm install
+cp .env.example .env
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+Variáveis do `view/.env`:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```dotenv
+VITE_API_URL=http://localhost:2500
+VITE_TOKEN_KEY=access_token
+```
 
-## Resources
+Iniciar:
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+npm run dev
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+O front-end abre em `http://localhost:5173`. Entre com o usuário de teste acima.
 
-## Support
+## Testes
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+npm run test
+```
 
-## Stay in touch
+Testes unitários (Jest) de repositories e services de categorias, transações e dashboard, além do guard de autenticação. Os repositories são testados com o Prisma mockado, e os services com os repositories mockados. Cobrem as regras de negócio: autorização por usuário, validação de categoria, período inválido, cálculo do saldo e do ranking.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## API
 
-## License
+Todas as rotas, exceto as de `/auth`, exigem `Authorization: Bearer <token>`.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Método | Rota                | Descrição                                 |
+| ------ | ------------------- | ----------------------------------------- |
+| POST   | `/auth/register`    | Cadastro (nome, e-mail, senha)            |
+| POST   | `/auth/login`       | Login, retorna `{ accessToken }`          |
+| GET    | `/categories`       | Lista as categorias do usuário            |
+| GET    | `/categories/:id`   | Busca uma categoria                       |
+| POST   | `/categories`       | Cria categoria                            |
+| PATCH  | `/categories/:id`   | Edita categoria                           |
+| DELETE | `/categories/:id`   | Exclui categoria                          |
+| GET    | `/transactions`     | Lista paginada com filtros                |
+| GET    | `/transactions/:id` | Busca uma transação                       |
+| POST   | `/transactions`     | Cria transação                            |
+| PATCH  | `/transactions/:id` | Edita transação                           |
+| DELETE | `/transactions/:id` | Exclui transação (204)                    |
+| GET    | `/dashboard`        | Saldo, totais e top 3 categorias de saída |
+
+**Filtros de `/transactions`:** `page`, `limit` (máx. 100), `type` (`INCOME` ou `EXPENSE`), `categoryId`, `startDate`, `endDate` (formato `YYYY-MM-DD`).
+
+**Filtros de `/dashboard`:** `startDate` e `endDate`, ambos opcionais.
+
+**Formato de erro (padronizado por um filtro global):**
+
+```json
+{
+  "statusCode": 404,
+  "message": "Transaction not found",
+  "error": "Not Found",
+  "path": "/transactions/...",
+  "timestamp": "2026-12-12T04:10:00.000Z"
+}
+```
+
+**Formato da listagem paginada:**
+
+```json
+{ "items": [], "total": 25, "page": 1, "limit": 10, "totalPages": 3 }
+```
+
+## Decisões técnicas
+
+### Backend
+
+- **Módulo por domínio** (`auth`, `users`, `categories`, `transactions`, `dashboard`), cada um com a sua responsabilidade e exportando só o que os outros precisam (por exemplo, `CategoriesService` é usado pelo módulo de transações).
+- **Camadas Controller → Service → Repository.** O controller só trata HTTP, o service guarda as regras de negócio e o repository só faz queries. Isso mantém as regras testáveis sem banco, mockando o repository.
+- **Prisma + PostgreSQL**, pela tipagem gerada a partir do schema e pelo fluxo simples de migrations.
+- **Autorização por dono do recurso.** O `userId` vem sempre do token (nunca da URL ou do body), e toda query filtra por ele. Recurso de outro usuário responde **404**, igual a um inexistente, para não revelar que o id existe.
+- **Dinheiro como `Decimal(12, 2)`**, nunca ponto flutuante. O valor é sempre positivo e o sinal vem do tipo (`INCOME` ou `EXPENSE`). Na API o valor sai como **string**, e a soma do dashboard usa `Decimal`.
+- **Datas** em coluna `@db.Date` (a transação é "do dia X", sem hora), o que evita problemas de fuso no filtro por período.
+- **Soft delete** em transações e categorias (`deletedAt`), preservando o histórico financeiro. Todas as leituras filtram `deletedAt: null`.
+- **Nome de categoria único por usuário**, sem diferenciar maiúsculas e considerando só as categorias ativas.
+- **Dashboard calculado no banco** (`groupBy` com soma), não no front nem em memória. O **saldo** considera todo o histórico, e **entradas, saídas e ranking** respeitam o período informado.
+- **Validação e segurança:** `ValidationPipe` global (`whitelist` e `transform`), senha com hash (bcrypt), `helmet`, CORS restrito à origem do front, e filtro global de exceções (inclusive erros conhecidos do Prisma).
+
+### Frontend: gerenciamento de estado
+
+Escolha: **React Query (dados do servidor) + Context API (sessão)**.
+
+- Quase todo o estado do app é **dado que vem da API** (categorias, transações, dashboard). O React Query já resolve cache, loading, erro, paginação e atualização depois de alterações (`invalidateQueries`), sem escrever reducers nem `useEffect` de busca.
+- O único estado global "de verdade" é a **sessão** (token e logout), pequeno o bastante para um Context simples.
+- Alterações em transações invalidam também o cache do dashboard, então os números ficam sempre consistentes.
+- Formulários usam `useState` local, porque são poucos campos.
+
+Outras decisões do front: Axios com um interceptor que injeta o token; componentes pequenos e reutilizáveis (`TransactionForm`, `Pagination`, `StatCard`...); valores monetários formatados com `Intl.NumberFormat` e datas exibidas em UTC, para o dia não "andar" no fuso do Brasil.
+
+## Limitações conhecidas e próximos passos
+
+- **Token no `localStorage`:** simples para o MVP, mas exposto a XSS. O ideal seria cookie `httpOnly` com refresh token.
+- **Sem refresh token:** com o token expirado, o usuário precisa entrar de novo.
+- **Unicidade do nome de categoria** é checada no service. Sem um índice parcial no banco, duas requisições simultâneas poderiam duplicar um nome.
+- **Sem testes no front** e sem testes e2e no back.
+
+## Deploy
