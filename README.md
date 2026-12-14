@@ -2,17 +2,19 @@
 
 Plataforma interna para registrar e acompanhar movimentações financeiras (entradas e saídas) por categoria. API em **NestJS** e interface em **React**, com TypeScript.
 
-|                |                                                           |
-| -------------- | --------------------------------------------------------- |
-| Repositório    | `https://github.com/gguedes14/fintech-expenses-challenge` |
-| Front (deploy) | `<URL DO FRONT>`                                          |
-| API (deploy)   | `<URL DA API>`                                            |
+|                |                                                                               |
+| -------------- | ----------------------------------------------------------------------------- |
+| Repositório    | `https://github.com/gguedes14/fintech-expenses-challenge`                     |
+| Front (deploy) | `https://fintech-expenses-challenge-production-5dd2f1fb.up.railway.app/login` |
+| API (deploy)   | `https://fintech-expenses-challenge-production-5dd2f1fb.up.railway.app`       |
 
 **Usuário de teste (seed):**
 
 | E-mail             | Senha       |
 | ------------------ | ----------- |
 | `demo@fintech.com` | `Senha@123` |
+
+- Usuário disponibilizado também em produção
 
 ## Stack
 
