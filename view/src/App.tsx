@@ -4,6 +4,7 @@ import { Login } from './pages/login';
 import { ProtectedRoute } from './routes/protectedRoute';
 import { Layout } from './components/layout';
 import { Categories } from './pages/categories';
+import { Transactions } from './pages/transactions';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/transactions" element={<Transactions />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
