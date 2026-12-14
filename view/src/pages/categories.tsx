@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../api/errors/errors';
-import { CategoryForm } from '../components/categoryForm';
+import { CategoryForm } from '../components/categories/categoryForm';
 import { FormError } from '../components/formError';
 import {
   useCategories,
